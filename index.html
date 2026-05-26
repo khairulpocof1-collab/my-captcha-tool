@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Captcha</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
+</head>
+<body>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <h3>Selesaikan Verifikasi di Bawah:</h3>
+        <div id="captcha-container"></div>
+    </div>
+
+    <script>
+        // Inisialisasi Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Biar tampilan WebApp langsung penuh ke atas
+
+        // 3. Panggil fungsi InitCaptcha Aliyun (sesuai parameter log lu)
+        initAliyunCaptcha({
+            Element: '#captcha-container',
+            SceneId: '5jvar3wp', // Sesuai dengan SceneId di log POST lu
+            Mode: 'popup',       // Sesuai mode popup lu
+            Language: 'en',
+            
+            // Fungsi ketika user SUKSES menggeser manual
+            onSuccess: function (data) {
+                console.log("Captcha Sukses:", data);
+                
+                // Ambil token/sig hasil geser sukses
+                const captchaResult = JSON.stringify({
+                    lot_number: data.lot_number,
+                    captcha_output: data.captcha_output,
+                    pass_token: data.pass_token,
+                    gen_time: data.gen_time
+                });
+
+                // 4. Kirim data hasil geser kembali ke Bot Telegram
+                tg.sendData(captchaResult); 
+                
+                // Tutup WebApp otomatis setelah selesai
+                tg.close();
+            },
+            onFail: function (fail) {
+                alert("Gagal, coba geser ulang yang bener bro!");
+            }
+        });
+    </script>
+</body>
+</html>
