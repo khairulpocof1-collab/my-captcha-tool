@@ -9,31 +9,49 @@
 </head>
 <body>
 
-    <div style="text-align: center; margin-top: 50px;">
+    <div style="text-align: center; margin-top: 50px; font-family: sans-serif;">
         <h3>Selesaikan Verifikasi di Bawah:</h3>
-        <div id="captcha-container"></div>
+        <div id="captcha-container" style="display: inline-block; min-height: 50px;"></div>
     </div>
 
     <script>
         // Inisialisasi Telegram WebApp
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Biar tampilan WebApp langsung penuh ke atas
+        tg.expand(); 
 
-        // 3. Panggil fungsi InitCaptcha Aliyun (sesuai parameter log lu)
-        initAliyunCaptcha({
-            Element: '#captcha-container',
-            SceneId: '5jvar3wp', // Sesuai dengan SceneId di log POST lu
-            Mode: 'popup',       // Sesuai mode popup lu
-            Language: 'en',
-            
-            // Fungsi ketika user SUKSES menggeser manual
-            onSuccess: function (data) {
-                console.log("Captcha Sukses:", data);
-                
-                // Ambil token/sig hasil geser sukses
-                const captchaResult = JSON.stringify({
-                    lot_number: data.lot_number,
-                    captcha_output: data.captcha_output,
+        // Pastikan SDK Aliyun ter-load dengan benar sebelum dipanggil
+        window.onload = function() {
+            if (typeof initAliyunCaptcha === 'function') {
+                try {
+                    initAliyunCaptcha({
+                        Element: '#captcha-container',
+                        SceneId: '5jvar3wp', // <-- Pastikan ini SceneId terbaru dari log owlproxy lu
+                        Mode: 'popup',       // Lu pake mode popup, nanti dia bakal munculin tombol klik dulu baru popup
+                        Language: 'en',
+                        immediate: true,    // Memaksa captcha langsung inisialisasi
+                        
+                        onSuccess: function (data) {
+                            // Kirim data hasil geser sukses balik ke bot telegram
+                            tg.sendData(JSON.stringify(data));
+                            tg.close();
+                        },
+                        onFail: function (fail) {
+                            alert("Gagal memproses captcha, coba lagi, bro.");
+                        },
+                        onError: function (error) {
+                            alert("Aliyun Error: " + JSON.stringify(error));
+                        }
+                    });
+                } catch (e) {
+                    alert("Error saat init: " + e.message);
+                }
+            } else {
+                alert("SDK Alibaba gagal di-load. Periksa koneksi atau URL script!");
+            }
+        };
+    </script>
+</body>
+</html>
                     pass_token: data.pass_token,
                     gen_time: data.gen_time
                 });
