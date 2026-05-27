@@ -3,37 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Captcha</title>
+    <title>Selesaikan Captcha</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f5f5f5; }
+        #captcha-box { margin-top: 20px; }
+    </style>
 </head>
 <body>
 
-    <div style="text-align: center; margin-top: 50px; font-family: sans-serif;">
-        <h3>Selesaikan Verifikasi di Bawah:</h3>
-        <div id="captcha-container" style="display: inline-block; min-height: 50px;"></div>
-    </div>
+    <h3>Geser untuk Memverifikasi Temp-Mail</h3>
+    <div id="captcha-box"></div>
 
     <script>
-        // Inisialisasi Telegram WebApp
         const tg = window.Telegram.WebApp;
-        tg.expand(); 
+        tg.expand();
 
-        // Pastikan SDK Aliyun ter-load dengan benar sebelum dipanggil
-        window.onload = function() {
-            if (typeof initAliyunCaptcha === 'function') {
-                try {
-                    initAliyunCaptcha({
-                        Element: '#captcha-container',
-                        SceneId: '5jvar3wp', // <-- Pastikan ini SceneId terbaru dari log owlproxy lu
-                        Mode: 'popup',       // Lu pake mode popup, nanti dia bakal munculin tombol klik dulu baru popup
-                        Language: 'en',
-                        immediate: true,    // Memaksa captcha langsung inisialisasi
-                        
-                        onSuccess: function (data) {
-                            // Kirim data hasil geser sukses balik ke bot telegram
-                            tg.sendData(JSON.stringify(data));
-                            tg.close();
+        // Ambil parameter yang dilempar dari Termux
+        const urlParams = new URLSearchParams(window.location.search);
+        const sceneId = urlParams.get('sceneId') || '5jvar3wp';
+
+        // Munculkan captchanya langsung
+        if (typeof initAliyunCaptcha === 'function') {
+            initAliyunCaptcha({
+                Element: '#captcha-box',
+                SceneId: sceneId,
+                Mode: 'embed', // Pake embed biar kotaknya langsung muncul di tengah layar Telegram
+                Language: 'en',
+                immediate: true,
+                onSuccess: function (data) {
+                    // Kirim token hasil geser sukses balik ke Termux
+                    tg.sendData(JSON.stringify(data));
+                    tg.close();
+                },
+                onFail: function () {
+                    alert("Gagal, silahkan geser ulang, bro.");
+                }
+            });
+        } else {
+            alert("Gagal memuat sistem captcha. Coba cek koneksi.");
+        }
+    </script>
+</body>
+</html>
                         },
                         onFail: function (fail) {
                             alert("Gagal memproses captcha, coba lagi, bro.");
